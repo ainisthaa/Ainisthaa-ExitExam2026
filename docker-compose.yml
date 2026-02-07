@@ -1,0 +1,54 @@
+services:
+  pg:
+    image: postgres:latest
+    container_name: exit-exam-postgres
+    ports:
+      - "5438:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    # volumes:
+    #   - pgdata:/var/lib/postgresql/data
+    networks:
+      - template-network
+    restart: always
+
+  backend:
+    build:
+      context: ./Backend
+    ports:
+      - "3001:3000"
+    environment:
+      DB_HOST: pg
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: postgres
+      PORT: 3000
+    depends_on:
+      - pg
+    networks:
+      - template-network
+    restart: always
+
+  frontend:
+    build:
+      context: ./Frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    depends_on:
+      - backend
+    networks:
+      - template-network
+    restart: always
+
+volumes:
+  pgdata:
+
+networks:
+  template-network:
